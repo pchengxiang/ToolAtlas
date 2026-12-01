@@ -1,0 +1,16 @@
+{
+  "name": "toolatlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "工具座標 ToolAtlas — 面向實作的數位工具百科",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/seed.js --force",
+    "test": "node test/smoke.test.js"
+  }
+}

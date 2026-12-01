@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>後台管理 · 工具座標 ToolAtlas</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="admin-body">
+  <!-- ============ LOGIN ============ -->
+  <div class="login-shell" id="loginView">
+    <div class="login-art">
+      <div class="login-art-inner">
+        <div class="login-brand">
+          <span class="brand-mark" aria-hidden="true"><span class="brand-ring"></span><span class="brand-core"></span><span class="brand-needle"></span></span>
+          <span class="brand-text"><strong>工具座標</strong><small>TOOL ATLAS / ADMIN</small></span>
+        </div>
+        <div class="login-copy">
+          <div class="eyebrow" style="color:rgba(255,255,255,.5)">CURATOR CONSOLE</div>
+          <h1>把工具知識，<br />變成<span>可維運</span>的系統。</h1>
+          <p>管理 65+ 筆工具條目、24 個實戰標籤，並用 Gemini 高速或高量擴充你的百科。</p>
+          <div class="login-chips">
+            <span>⚡ 高速生成</span><span>▦ 批次匯入</span><span>🏷️ 標籤治理</span><span>📊 內容儀表板</span>
+          </div>
+        </div>
+        <div class="login-art-foot">
+          <span><i></i> NODE · SQLITE · GEMINI</span>
+          <span>v1.0</span>
+        </div>
+      </div>
+    </div>
+    <div class="login-panel">
+      <form class="login-card" id="loginForm">
+        <div class="login-card-head">
+          <span class="mono">SECURE ACCESS</span>
+          <h2>登入後台</h2>
+          <p>管理工具、標籤、Gemini 生成任務與站點設定。</p>
+        </div>
+        <label class="field">
+          <span>管理密碼</span>
+          <input type="password" id="loginPassword" name="password" placeholder="請輸入管理密碼" autocomplete="current-password" required />
+        </label>
+        <div class="form-error" id="loginError" hidden></div>
+        <button class="btn-primary login-submit" type="submit" id="loginBtn">進入控制台 <span>→</span></button>
+        <div class="login-hint">
+          <span>首次使用？</span>
+          <p>預設密碼為 <code>admin1234</code>，登入後請到「設定」頁更改。</p>
+        </div>
+        <a class="back-link" href="/">← 回到工具座標首頁</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN APP ============ -->
+  <div class="admin-shell" id="adminApp" hidden>
+    <div class="admin-scrim" id="adminScrim"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-ring"></span><span class="brand-core"></span><span class="brand-needle"></span></span>
+        <span class="brand-text"><strong>工具座標</strong><small>TOOL ATLAS / ADMIN</small></span>
+      </div>
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav class="side-nav" id="sideNav">
+        <button type="button" class="side-link active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+          <span>儀表板</span>
+        </button>
+        <button type="button" class="side-link" data-view="tools">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+          <span>工具管理</span><em id="navToolCount">—</em>
+        </button>
+        <button type="button" class="side-link" data-view="tags">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.6 12 22l-9-9V4h9l8.6 8.6a1 1 0 0 1 0 1Z"></path><circle cx="7.5" cy="7.5" r="1.2"></circle></svg>
+          <span>標籤管理</span><em id="navTagCount">—</em>
+        </button>
+        <button type="button" class="side-link" data-view="generate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2Z"></path><path d="m19 15 .9 2.6L22.5 18l-2.6.9L19 21.5l-.9-2.6L15.5 18l2.6-.9L19 15Z"></path></svg>
+          <span>Gemini 生成</span><em class="ai-em">AI</em>
+        </button>
+        <button type="button" class="side-link" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg>
+          <span>設定</span>
+        </button>
+      </nav>
+      <div class="sidebar-section-label" style="margin-top:24px">SHORTCUTS</div>
+      <div class="side-shortcuts">
+        <a href="/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path></svg>
+          檢視前台
+        </a>
+        <a href="/api/health" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"></path></svg>
+          API 狀態
+        </a>
+      </div>
+      <div class="sidebar-foot">
+        <div class="sidebar-user">
+          <span class="user-avatar">AD</span>
+          <div><strong>管理員</strong><span>Local workspace</span></div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" type="button" title="登出">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="開啟選單">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="page-heading">
+          <span class="mono" id="pageEyebrow">OVERVIEW</span>
+          <h1 id="pageTitle">儀表板</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="topbar-status" id="topbarStatus"><i></i> 系統正常</span>
+          <button class="icon-btn" id="adminThemeToggle" type="button" aria-label="切換主題">
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.2A8.4 8.4 0 1 1 10.8 3a6.7 6.7 0 0 0 10.2 10.2Z"></path></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- ============ DASHBOARD ============ -->
+        <section class="view" id="view-dashboard">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-icon" style="--tint:#6366f1">▦</div>
+              <div><span>工具總數</span><b id="statTotal">—</b><small id="statPublished">—</small></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="--tint:#10b981">🏷️</div>
+              <div><span>啟用標籤</span><b id="statTags">—</b><small>建議維持 20–25 個</small></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="--tint:#f59e0b">★</div>
+              <div><span>平均評分</span><b id="statRating">—</b><small id="statFeatured">—</small></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="--tint:#ec4899">✦</div>
+              <div><span>Gemini 生成</span><b id="statGemini">—</b><small id="statRecent">—</small></div>
+            </div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>分類分佈</h2><p>已發布工具在各分類的數量</p></div>
+                <span class="mono">DISTRIBUTION</span>
+              </div>
+              <div class="bar-chart" id="categoryChart"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>最近新增</h2><p>最新收錄或生成的工具</p></div>
+                <button class="text-link" data-goto="tools">查看全部 →</button>
+              </div>
+              <div class="recent-list" id="recentTools"></div>
+            </div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <div><h2>熱門標籤</h2><p>依已發布工具數量排序</p></div>
+                <button class="text-link" data-goto="tags">管理標籤 →</button>
+              </div>
+              <div class="top-tags" id="topTags"></div>
+            </div>
+            <div class="panel quick-panel">
+              <div class="panel-head">
+                <div><h2>快速操作</h2><p>內容策展人的每日工作流</p></div>
+              </div>
+              <div class="quick-actions">
+                <button class="quick-action" data-action="new-tool"><span>＋</span><div><strong>新增工具</strong><small>手動建立一筆百科條目</small></div><i>→</i></button>
+                <button class="quick-action" data-goto="generate"><span>✦</span><div><strong>Gemini 生成</strong><small>高速或高量擴充內容</small></div><i>→</i></button>
+                <button class="quick-action" data-action="export"><span>↓</span><div><strong>匯出備份</strong><small>下載完整 JSON 資料</small></div><i>→</i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TOOLS ============ -->
+        <section class="view" id="view-tools" hidden>
+          <div class="panel">
+            <div class="table-toolbar">
+              <div class="toolbar-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <input id="toolSearch" type="search" placeholder="搜尋工具名稱、標語、分類…" />
+              </div>
+              <select id="toolStatusFilter" aria-label="狀態篩選">
+                <option value="">全部狀態</option>
+                <option value="published">已發布</option>
+                <option value="draft">草稿</option>
+              </select>
+              <select id="toolCategoryFilter" aria-label="分類篩選"><option value="">全部分類</option></select>
+              <div class="toolbar-spacer"></div>
+              <button class="btn-ghost sm" id="exportBtn" type="button">匯出</button>
+              <button class="btn-ghost sm" id="importBtn" type="button">匯入</button>
+              <button class="btn-primary sm" id="newToolBtn" type="button">＋ 新增工具</button>
+            </div>
+            <div class="bulk-bar" id="bulkBar" hidden>
+              <span id="bulkCount">已選 0 項</span>
+              <button type="button" data-bulk="publish">發布</button>
+              <button type="button" data-bulk="draft">設為草稿</button>
+              <button type="button" data-bulk="feature">設為精選</button>
+              <button type="button" data-bulk="unfeature">取消精選</button>
+              <button type="button" class="danger" data-bulk="delete">刪除</button>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th class="check-cell"><input type="checkbox" id="selectAll" aria-label="全選" /></th>
+                    <th>工具</th>
+                    <th>分類</th>
+                    <th>標籤</th>
+                    <th>定價</th>
+                    <th>評分</th>
+                    <th>狀態</th>
+                    <th>更新時間</th>
+                    <th class="actions-cell">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="toolsTbody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span id="toolsSummary">—</span>
+              <div class="pager" id="toolsPager"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ TAGS ============ -->
+        <section class="view" id="view-tags" hidden>
+          <div class="tag-admin-head">
+            <div>
+              <h2>標籤治理</h2>
+              <p id="tagAdminSummary">載入中…</p>
+            </div>
+            <button class="btn-primary sm" id="newTagBtn" type="button">＋ 新增標籤</button>
+          </div>
+          <div class="tag-health" id="tagHealth"></div>
+          <div class="tag-admin-grid" id="tagAdminGrid"></div>
+        </section>
+
+        <!-- ============ GENERATE ============ -->
+        <section class="view" id="view-generate" hidden>
+          <div class="api-banner" id="apiBanner">
+            <div class="api-icon">✦</div>
+            <div class="api-info">
+              <strong>Gemini API 連線</strong>
+              <p id="apiStatusText">檢查設定中…</p>
+            </div>
+            <div class="api-key-form">
+              <input type="password" id="apiKeyInput" placeholder="貼上 Gemini API Key（AIza…）" autocomplete="off" />
+              <button class="btn-ghost sm" id="saveKeyBtn" type="button">儲存</button>
+              <button class="btn-ghost sm" id="testKeyBtn" type="button">測試</button>
+            </div>
+            <a class="api-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">取得金鑰 ↗</a>
+          </div>
+
+          <div class="wip-note verify-note" role="note">
+            <span class="wip-badge">✓</span>
+            <div>
+              <strong>生成流程已用真實 API Key 完成端到端驗證</strong>
+              <p>已用 Gemini 3.5 Flash Lite 實際生成並寫入 2 筆工具。大量生成前建議先以小量測試，並留意免費額度與速率限制。</p>
+            </div>
+          </div>
+
+          <div class="generate-layout">
+            <div class="panel generate-form-panel">
+              <div class="panel-head">
+                <div><h2>生成設定</h2><p>選擇模式、數量與內容方向</p></div>
+                <span class="mono">GEMINI PIPELINE</span>
+              </div>
+              <form id="generateForm">
+                <div class="field">
+                  <span>生成模式</span>
+                  <div class="mode-switch">
+                    <label class="mode-option">
+                      <input type="radio" name="mode" value="speed" checked />
+                      <span class="mode-card"><b>⚡ 高速生成</b><small>多個小批次並行，適合快速補齊條目</small><em>2 個／批次 · 高併發</em></span>
+                    </label>
+                    <label class="mode-option">
+                      <input type="radio" name="mode" value="volume" />
+                      <span class="mode-card"><b>▦ 高量生成</b><small>大批次輸出，適合一次擴充大量內容</small><em>10 個／批次 · 低併發</em></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="form-grid two">
+                  <label class="field">
+                    <span>生成數量</span>
+                    <input type="number" id="genCount" min="1" max="100" value="12" />
+                    <div class="quick-counts">
+                      <button type="button" data-count="6">6</button>
+                      <button type="button" data-count="12">12</button>
+                      <button type="button" data-count="24">24</button>
+                      <button type="button" data-count="50">50</button>
+                    </div>
+                  </label>
+                  <label class="field">
+                    <span>併發數 <em id="concLabel">4</em></span>
+                    <input type="range" id="genConcurrency" min="1" max="8" value="4" />
+                    <small>併發越高速度越快，但更容易碰到 API 速率限制。</small>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>模型</span>
+                  <select id="genModel"></select>
+                </label>
+                <label class="field">
+                  <span>主題方向 <small>（選填，越具體越好）</small></span>
+                  <textarea id="genFocus" rows="3" placeholder="例如：2026 年適合一人公司的高實用性 AI 自動化工具，偏重實際工作流與價格透明"></textarea>
+                </label>
+                <div class="form-grid two">
+                  <label class="field">
+                    <span>偏好分類</span>
+                    <select id="genCategory"><option value="">不限分類</option></select>
+                  </label>
+                  <label class="field">
+                    <span>偏好難度</span>
+                    <select id="genDifficulty">
+                      <option value="auto">不限</option>
+                      <option value="beginner">入門</option>
+                      <option value="intermediate">進階</option>
+                      <option value="advanced">專業</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field">
+                  <span>優先標籤 <small>（最多 4 個）</small></span>
+                  <div class="tag-picker" id="genTagPicker"></div>
+                </div>
+                <label class="switch-line">
+                  <span>覆蓋同名／同 slug 的既有工具</span>
+                  <input type="checkbox" id="genOverwrite" /><i></i>
+                </label>
+                <button class="btn-primary generate-submit" type="submit" id="generateBtn">✦ 開始生成</button>
+                <p class="form-note">生成內容會直接寫入資料庫並發布。建議先用小量測試，再擴大規模。</p>
+              </form>
+            </div>
+
+            <div class="generate-side">
+              <div class="panel progress-panel" id="progressPanel">
+                <div class="panel-head">
+                  <div><h2>任務進度</h2><p id="jobStatusText">目前沒有執行中的任務</p></div>
+                  <span class="job-badge" id="jobBadge">IDLE</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                <div class="progress-stats">
+                  <div><span>目標</span><b id="jobTarget">—</b></div>
+                  <div><span>新增</span><b id="jobCreated" class="good">0</b></div>
+                  <div><span>更新</span><b id="jobUpdated">0</b></div>
+                  <div><span>略過</span><b id="jobSkipped" class="warn">0</b></div>
+                </div>
+                <div class="progress-meta">
+                  <span id="jobElapsed">—</span>
+                  <button class="cancel-job" id="cancelJobBtn" type="button" hidden>取消任務</button>
+                </div>
+                <div class="console-head"><span>LIVE LOG</span><button type="button" id="clearConsole">清除</button></div>
+                <div class="console" id="genConsole"><div class="console-line muted">等待任務開始…</div></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h2>最近任務</h2><p>生成歷史與結果</p></div>
+                </div>
+                <div class="job-history" id="jobHistory"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section class="view" id="view-settings" hidden>
+          <div class="settings-grid">
+            <div class="panel">
+              <div class="panel-head"><div><h2>站點設定</h2><p>顯示於前台標題與頁面描述</p></div></div>
+              <form id="settingsForm" class="stack-form">
+                <label class="field"><span>站點名稱</span><input id="setSiteTitle" type="text" maxlength="80" /></label>
+                <label class="field"><span>站點標語</span><input id="setSiteTagline" type="text" maxlength="120" /></label>
+                <label class="field"><span>預設 Gemini 模型</span><select id="setGeminiModel"></select></label>
+                <div class="form-grid two">
+                  <label class="field"><span>預設生成數量</span><input id="setDefaultCount" type="number" min="1" max="100" /></label>
+                  <label class="field"><span>預設併發數</span><input id="setDefaultConcurrency" type="number" min="1" max="8" /></label>
+                </div>
+                <label class="switch-line"><span>允許 Gemini 自動建立新標籤</span><input type="checkbox" id="setAllowNewTags" /><i></i></label>
+                <button class="btn-primary sm" type="submit">儲存站點設定</button>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><div><h2>管理員安全</h2><p>變更登入密碼，建議定期更新</p></div></div>
+              <form id="passwordForm" class="stack-form">
+                <label class="field"><span>目前密碼</span><input id="currentPassword" type="password" autocomplete="current-password" required /></label>
+                <label class="field"><span>新密碼 <small>（至少 8 個字元）</small></span><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required /></label>
+                <label class="field"><span>確認新密碼</span><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required /></label>
+                <button class="btn-primary sm" type="submit">更新密碼</button>
+                <div class="security-note" id="passwordNote"></div>
+              </form>
+              <div class="panel-divider"></div>
+              <div class="panel-head"><div><h2>資料管理</h2><p>備份、還原或重建內容</p></div></div>
+              <div class="data-actions">
+                <a class="btn-ghost sm" href="/api/admin/export">↓ 匯出全部資料</a>
+                <button class="btn-ghost sm" type="button" id="settingsImportBtn">↑ 匯入 JSON</button>
+              </div>
+              <p class="form-note">匯出檔案包含所有工具、標籤與完整欄位，可用於備份或遷移。</p>
+            </div>
+          </div>
+          <div class="panel docs-panel">
+            <div class="panel-head"><div><h2>API 快速參考</h2><p>前台與後台皆使用內建 REST API</p></div><span class="mono">DOCS</span></div>
+            <div class="api-doc-grid">
+              <div><code>GET /api/tools?q=&tag=</code><span>搜尋工具（公開）</span></div>
+              <div><code>GET /api/tools/:slug</code><span>取得工具詳情（公開）</span></div>
+              <div><code>POST /api/admin/generate</code><span>啟動 Gemini 生成任務</span></div>
+              <div><code>GET /api/admin/jobs/:id</code><span>查詢進度與即時日誌</span></div>
+              <div><code>GET /api/admin/export</code><span>匯出完整 JSON</span></div>
+              <div><code>POST /api/admin/import</code><span>匯入資料（merge／replace）</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ TOOL EDITOR DRAWER ============ -->
+  <div class="drawer" id="toolDrawer" hidden>
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div><span class="mono">TOOL EDITOR</span><h2 id="drawerTitle">新增工具</h2></div>
+        <button class="modal-close" type="button" data-close-drawer aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      </div>
+      <form id="toolForm" class="drawer-body">
+        <input type="hidden" id="toolId" />
+        <div class="form-grid two">
+          <label class="field"><span>工具名稱 *</span><input id="tfName" type="text" required maxlength="80" placeholder="例如 Notion" /></label>
+          <label class="field"><span>Slug</span><input id="tfSlug" type="text" maxlength="64" placeholder="notion（留空自動產生）" /></label>
+        </div>
+        <label class="field"><span>一句話標語</span><input id="tfTagline" type="text" maxlength="160" placeholder="用 20 字說明它解決什麼問題" /></label>
+        <label class="field"><span>詳細描述</span><textarea id="tfDescription" rows="4" placeholder="70–140 字的具體介紹"></textarea></label>
+        <div class="form-grid three">
+          <label class="field"><span>分類</span><select id="tfCategory"></select></label>
+          <label class="field"><span>定價</span><select id="tfPricing"><option value="free">免費</option><option value="freemium" selected>免費增值</option><option value="paid">付費</option><option value="enterprise">企業方案</option></select></label>
+          <label class="field"><span>難度</span><select id="tfDifficulty"><option value="beginner">入門</option><option value="intermediate">進階</option><option value="advanced">專業</option></select></label>
+        </div>
+        <div class="form-grid three">
+          <label class="field"><span>評分（0–5）</span><input id="tfRating" type="number" min="0" max="5" step="0.1" value="4.5" /></label>
+          <label class="field"><span>人氣（0–100）</span><input id="tfPopularity" type="number" min="0" max="100" value="70" /></label>
+          <label class="field"><span>狀態</span><select id="tfStatus"><option value="published">已發布</option><option value="draft">草稿</option></select></label>
+        </div>
+        <label class="field"><span>官方網址</span><input id="tfUrl" type="url" placeholder="https://example.com" /></label>
+        <label class="field"><span>支援平台 <small>（以逗號分隔）</small></span><input id="tfPlatforms" type="text" placeholder="Web, Windows, macOS, iOS" /></label>
+        <div class="field">
+          <span>標籤 <small>（點選套用）</small></span>
+          <div class="tag-picker" id="tfTags"></div>
+        </div>
+        <label class="switch-line"><span>設為精選工具</span><input type="checkbox" id="tfFeatured" /><i></i></label>
+        <label class="field"><span>使用情境 <small>（每行一項）</small></span><textarea id="tfUseCases" rows="3"></textarea></label>
+        <div class="form-grid two">
+          <label class="field"><span>優點 <small>（每行一項）</small></span><textarea id="tfPros" rows="3"></textarea></label>
+          <label class="field"><span>限制 <small>（每行一項）</small></span><textarea id="tfCons" rows="3"></textarea></label>
+        </div>
+        <label class="field"><span>替代方案 <small>（逗號或每行一項）</small></span><textarea id="tfAlternatives" rows="2"></textarea></label>
+        <div class="drawer-foot">
+          <button class="btn-danger-ghost" type="button" id="deleteToolBtn" hidden>刪除工具</button>
+          <div class="spacer"></div>
+          <button class="btn-ghost sm" type="button" data-close-drawer>取消</button>
+          <button class="btn-primary sm" type="submit" id="saveToolBtn">儲存工具</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <!-- ============ TAG MODAL ============ -->
+  <div class="modal" id="tagModal" hidden>
+    <div class="modal-backdrop" data-close-tag></div>
+    <div class="modal-panel tag-modal-panel" role="dialog" aria-modal="true" aria-labelledby="tagModalTitle">
+      <div class="drawer-head">
+        <div><span class="mono">TAG EDITOR</span><h2 id="tagModalTitle">新增標籤</h2></div>
+        <button class="modal-close" type="button" data-close-tag aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      </div>
+      <form id="tagForm" class="tag-form">
+        <input type="hidden" id="tagId" />
+        <div class="form-grid two">
+          <label class="field"><span>標籤名稱 *</span><input id="tgName" type="text" required maxlength="40" placeholder="例如 AI 寫作" /></label>
+          <label class="field"><span>Slug</span><input id="tgSlug" type="text" maxlength="50" placeholder="ai-writing" /></label>
+        </div>
+        <div class="form-grid three">
+          <label class="field"><span>圖示</span><input id="tgIcon" type="text" maxlength="8" placeholder="✍️" /></label>
+          <label class="field"><span>顏色</span><input id="tgColor" type="color" value="#6366f1" /></label>
+          <label class="field"><span>排序</span><input id="tgSort" type="number" min="1" value="1" /></label>
+        </div>
+        <label class="field"><span>標籤說明</span><textarea id="tgDescription" rows="3" maxlength="200" placeholder="說明這個標籤對應的使用情境"></textarea></label>
+        <label class="switch-line"><span>啟用此標籤</span><input type="checkbox" id="tgActive" checked /><i></i></label>
+        <div class="drawer-foot">
+          <button class="btn-danger-ghost" type="button" id="deleteTagBtn" hidden>刪除標籤</button>
+          <div class="spacer"></div>
+          <button class="btn-ghost sm" type="button" data-close-tag>取消</button>
+          <button class="btn-primary sm" type="submit">儲存標籤</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ IMPORT MODAL ============ -->
+  <div class="modal" id="importModal" hidden>
+    <div class="modal-backdrop" data-close-import></div>
+    <div class="modal-panel import-modal-panel" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="drawer-head">
+        <div><span class="mono">IMPORT JSON</span><h2 id="importTitle">匯入百科資料</h2></div>
+        <button class="modal-close" type="button" data-close-import aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+      </div>
+      <div class="import-body">
+        <p>已選擇檔案：<strong id="importFileName">—</strong></p>
+        <label class="import-option"><input type="radio" name="importMode" value="merge" checked /><span><strong>合併匯入</strong><small>保留現有資料，新增或更新相同 slug 的條目</small></span></label>
+        <label class="import-option"><input type="radio" name="importMode" value="replace" /><span><strong>取代全部</strong><small>清空現有工具後再匯入，請先備份</small></span></label>
+        <div class="drawer-foot">
+          <div class="spacer"></div>
+          <button class="btn-ghost sm" type="button" data-close-import>取消</button>
+          <button class="btn-primary sm" type="button" id="confirmImportBtn">開始匯入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="importFile" accept="application/json,.json" hidden />
+  <div class="toast-root" id="toastRoot" aria-live="polite"></div>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
